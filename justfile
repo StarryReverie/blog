@@ -17,6 +17,7 @@ serve:
 
 build:
   hugo --minify
+  node scripts/highlight.mjs
 
 check:
   markdownlint-cli2 'README.md' 'content/**/*.md'

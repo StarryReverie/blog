@@ -86,7 +86,7 @@ services:
 
 markup:
   highlight:
-    noClasses: false
+    codeFences: false
 
   tableOfContents:
     startLevel: 2

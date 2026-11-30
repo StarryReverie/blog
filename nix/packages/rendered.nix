@@ -22,6 +22,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     root = ../../.;
     fileset = lib.fileset.unions [
       ../../content
+      ../../scripts
       ../../site
 
       ../../hugo.yaml
@@ -56,8 +57,10 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   buildPhase = ''
     # Hugo doesn't follow symlinks.
     cp -r ${finalAttrs.npmDeps}/node_modules node_modules
-    hugo --config=hugo.yaml,hugo.override.yaml \
-      --minify \
-      --destination=$out
+
+    hugo --config=hugo.yaml,hugo.override.yaml --minify
+    node scripts/highlight.mjs
+
+    cp -r .hugo-publish $out
   '';
 })
