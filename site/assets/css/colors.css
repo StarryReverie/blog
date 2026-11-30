@@ -115,8 +115,6 @@
   --tw-prose-quote-borders: var(--border);
   --tw-prose-captions: var(--subtle);
   --tw-prose-code: var(--foreground);
-  --tw-prose-pre-code: light-dark(#575279, #e0def4); /* From rose-pine-{dawn,moon} */
-  --tw-prose-pre-bg: light-dark(#faf4ed, #232136); /* From rose-pine-{dawn,moon} */
   --tw-prose-th-borders: var(--border);
   --tw-prose-td-borders: var(--border);
 }

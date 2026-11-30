@@ -3,15 +3,33 @@ import { fileURLToPath } from "node:url";
 import { readFile, writeFile } from "node:fs/promises";
 
 import { glob } from "glob";
-import { codeToHtml, ShikiError } from "shiki";
+import { codeToHtml } from "shiki";
+import gruvboxLightHard from "shiki/themes/gruvbox-light-hard.mjs";
 import { parseDocument } from "htmlparser2";
 import { findAll, findOne, textContent, replaceElement } from "domutils";
 import render from "dom-serializer";
 
 const PUBLISH_DIR = join(dirname(fileURLToPath(import.meta.url)), "../.hugo-publish");
 
-const LIGHT_THEME = "rose-pine-dawn";
-const DARK_THEME = "rose-pine-moon";
+const LIGHT_THEME = {
+  ...gruvboxLightHard,
+  colors: {
+    ...gruvboxLightHard.colors,
+    "editor.background": "#faf4ed",
+    "editor.foreground": "#504945",
+  },
+  tokenColors: [
+    {
+      ...gruvboxLightHard.tokenColors[0],
+      settings: {
+        ...gruvboxLightHard.tokenColors[0].settings,
+        foreground: "#504945",
+      },
+    },
+    ...gruvboxLightHard.tokenColors.slice(1),
+  ],
+};
+const DARK_THEME = "gruvbox-dark-hard";
 
 async function main() {
   const files = await glob(join(PUBLISH_DIR, "./**/index.html"));
