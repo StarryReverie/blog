@@ -25,7 +25,7 @@ Nix 模块系统自然用的是模块作为基本单元，然而它真的模块�
 
 在[之前的一篇文章](/journals/2026/10/26/10-27/)里，我提到过想要再次重构 NixOS 的配置了，而这一次我有了不同的想法。最近一周我终于有时间开始完善这个思路，最终编写了一个新的 Nix 模块系统之上的 eDSL，叫作 [ef](https://github.com/StarryReverie/ef-edsl)。
 
-所以在本文里，我想要总结现有不同配置方法的特点，并介绍我自己的方法背后的思想和选择。
+所以在本文里，我想要总结现有方法的缺陷，并介绍我自己的方法背后的思想和选择。
 
 ## 解读 Nix 模块系统
 
@@ -57,7 +57,7 @@ Nix 模块系统提供了选项定义，相当于对于配置可以接受的数�
 
 分析了传统 Nix 模块系统的问题后，我们就可以针对性地设计方法来解决了。于是，我编写了 [ef](https://github.com/StarryReverie/ef-edsl)。
 
-ef 的思路是在 Nix 模块系统之上增加一个新的抽象层，毕竟现在基于 Nix 模块系统的生态已经非常成熟了，重新实现一个 `nixpkgs/nixos` 模块集合太浪费时间了。ef 的 eDSL 用于编写高层的逻辑，使用一系列不同方法来解决 Nix 模块系统的问题，同时生成实际的 Nix 模块用于底层的配置。
+ef 的思路是在 Nix 模块系统之上增加一个新的抽象层，毕竟现在基于 Nix 模块系统的生态已经非常成熟了，重新实现一个 `nixpkgs/nixos` 模块集合太浪费时间了。ef 实现了一套新的 eDSL，用于编写高层的逻辑，使用一系列不同方法来解决 Nix 模块系统的问题，同时生成实际的 Nix 模块用于底层的配置。
 
 ### Nix 模块作为效应
 
@@ -94,7 +94,7 @@ ef 的名字实际上是 effectful feature 的缩写。在 Nix 模块系统中�
 
 这就需要被动的依赖关系，即扩展关系，依赖方 feature 被动接收被依赖方的数据，被依赖方 feature 扩展依赖方 feature。扩展关系的双方之间没有严格的启用关系，彼此相互独立。而数据只有在双方都启用时才会流动。所以这就完美解决了上一个场景的问题，每一个应用 feature 声明自己会扩展 `environment` feature，`environment` feature 则把环境变量配置定义为一个扩展点。应用 feature 被启用后，就会像 `environment` feature 提供自己的配置，`environment` feature 可以统一接收所有的扩展数据。考虑增删应用 feature 的情况，只需要增加或删除那个应用的 feature，`environment` feature 完全不需要修改。扩展关系依赖非常优雅地表达了配置的内聚性和开闭原则。
 
-最后，我觉得循环依赖是 evil 的，所以在 ef 中不可以存在循环依赖的 features。
+最后，我觉得循环依赖是 evil 的，所以在 ef 中不可以存在循环依赖的 features。所以 features 之间的依赖关系就是一个 DAG，这样更容易分析。
 
 ## 展示
 
@@ -274,3 +274,97 @@ in
 ```
 
 `runFeatures` 接受所有可用的 features 和需要显式启用的 feature 名称，然后就可以自动解析依赖关系，以拓扑序依次执行各个 feature，并累积产生的效应（在这里是 NixOS 模块）。执行结束后，使用 `effectsToNixModules` 把结果中的 NixOS 模块集合合并转换为一个 NixOS 模块，只要作为 `lib.nixosSystem` 的 `modules` 参数的一个列表元素即可。
+
+## Typeclass 分析
+
+既然都说了那么多效应什么的 buzzwords 了，~~不趁此机会故弄玄虚一下就没意思了~~（
+
+> [!WARNING]
+> 作者不是专业的 Programming Language 研究人士，以下内容可能存在错误。
+
+### Feature 不是 Monad
+
+在上文对 feature 计算的描述里，给了我们一种 feature 很像 `Writer w a` `Monad` 的感觉。毕竟 `Writer` 的执行也是在求值过程中累积产生某种东西 `w`。`Writer` 要求 `w` 是 `Monoid` 的实例，而我们对比一下 feature 产生的 Nix 模块，也是一个 `Monoid`，因为任意的两个模块 `moduleA` 和 `moduleB` 都可以使用 `{ imports = [ moduleA moduleB ]; }` 来合并。
+
+然后再看上面的展示用的例子，把它改写成 Haskell 的样子。ef 实际上把数据流拆分成了多条，所以为了写起来更简单，我们把 feature 的 `value` 和 `extensions` 合并成一个计算结果。改写大概如下：
+
+```haskell
+newtype Feature mod a = Feature
+    { runFeature :: (a, mod)
+    }
+
+nixosConfiguration :: Feature NixOSModule ()
+nixosConfiguration = do
+    helixRes <- helix
+    environmentRes <- environment helixRes
+    shellRes <- shell environmentRes helixRes
+    zshRes <- zsh shellRes
+    pure ()
+```
+
+看上去好像很有道理！吗？然而在 ef 中，feature 的执行方式不支持 `Monad`。经过 feature 可以被实现为 `Monad`，但是这样就再也无法静态分析 feature 之间的依赖关系了。以上的 `do`-notation 代码虽然在语义上是静态的，按照拓扑序顺序执行了每一个 feature，但是 `Monad` 的能力完全可以做到从在之前的值动态地生成下一个 feature。
+
+另一方面，如果 feature 是 `Monad` 的话，就可以使用 monadic 函数表示每个 feature，并用 `>>=` 来构建依赖图。在 ef 中，每个 feature 却用 `requires` 和 `extends` 声明静态依赖关系。至于 `>>=` 就根本没有实现（其实哪怕是 `Functor` 和 `Applicative` 都没有直接的实现）。
+
+总体上来说，就是 ef 中的 feature 的实现故意限制了它的能力，也因此获得了更好的静态分析依赖关系的能力、更简单的执行模型。
+
+### Arrow
+
+已经可以从标题上猜出来 feature 其实是 `Arrow` 了。`Arrow` 也表示了一种计算的过程，能力介于 `Applicative` 和 `Monad` 之间。
+
+对于 `Applicative` 来说，控制结构和数据流是完全固定的，通过 `<*>` 构建出来的嵌套 `Applicative` 结构就好像一棵树。就比如 `f (a -> b -> c) <*> f a <*> f b`，`f (a -> b -> c)` 是一个分支节点，`f a` 和 `f b` 就是它的两个子节点。数据只能从子节点向父节点传递，`f a` 和 `f b` 之间不能相互交流，`f a` 和 `f b` 也不能使用 `f (a -> b -> c)`。
+
+对于 `Monad` 来说，一切都显得非常自由。这里没有固定的控制流和数据流，只有当前的 `mx` 和 monadic 函数 `k`。`mx >>= k` 可以产生任意的新 `Monad` 作为下一步的计算，而先前的数据也可以随意地引用，比如 `mx >>= (\a -> k1 a >>= (\b -> k2 a b))` 这样的简单例子。`Monad` 虽然没有显式的控制结构关系，却包含了所有可能的控制结构关系。
+
+而 `Arrow` 能力介于它们之间，它的结构是一个 DAG。`Arrow a` 约束的类型 `a` 的 kind 是 `* -> * -> *`，即对于 `a b c`，表示一种输入 `b` 输出 `c` 的计算过程。
+
+```haskell
+class Category a => Arrow (a :: Type -> Type -> Type) where
+    arr :: (b -> c) -> a b c
+    first :: a b c -> a (b, d) (c, d)
+    second :: a b c -> a (d, b) (d, c)
+    (***) :: a b c -> a b' c' -> a (b, b') (c, c')
+    (&&&) :: a b c -> a b c' -> a b (c, c')
+```
+
+`arr` 提升一个纯函数为 `Arrow`。`first` 和 `second` 分别把一个 `Arrow` 扩展为对二元组的第一个和第二个元素做处理的 `Arrow`。`(***)` 把两个 `Arrow` 合并为一个并行的更大的 `Arrow`，`(&&&)` 把一个输入同时传递给两个 `Arrow`。这就是组合出 DAG 数据流的能力。
+
+现在试着把 feature 建模成 `Arrow`，并且用上 `proc`-notation：
+
+```haskell
+newtype Feature mod i o = Feature
+    { runFeature :: i -> (o, mod)
+    }
+
+instance (Monoid mod) => Category (Feature mod) where
+    id = Feature $ \x -> (x, mempty)
+    f . g = Feature $ \x ->
+        let (y, mod1) = runFeature g x
+            (z, mod2) = runFeature f y
+        in  (z, mod1 `mappend` mod2)
+
+instance (Monoid mod) => Arrow (Feature mod) where
+    arr f = Feature $ \x -> (f x, mempty)
+    f *** g = Feature $ \(x, y) ->
+        let (z, mod1) = runFeature f x
+            (w, mod2) = runFeature g y
+        in  ((z, w), mod1 `mappend` mod2)
+
+nixosConfiguration :: Feature NixOSModule () ()
+nixosConfiguration = proc _ -> do
+    helixRes <- helix -< ()
+    environmentRes <- environment -< helixRes
+    shellRes <- shell -< (environmentRes, helixRes)
+    zshRes <- zsh -< shellRes
+    returnA -< ()
+```
+
+这样在 `nixosConfiguration` 里就是更声明式地构建依赖关系 DAG 了。尽管在 ef 的实现里依然没有给 feature 实现 `Category` 和 `Arrow` 的方法（不实用且 Nix 中性能糟糕），但是 `requires` 和 `extends` 的声明本质却和 `proc`-notation 如出一辙，尽管实际的数据流有拆分成 `value` 和多个 `extensions`。
+
+所以说，feature 是一个 `Arrow`！（好像不太严谨）
+
+## 总结
+
+后续就是重构 NixOS 配置的时间了，希望配置能够比之前更干净。
+
+By the way，其实 ef 这个名称 neta 的是 [ef - a fairy tale of two](https://en.wikipedia.org/wiki/Ef:_A_Fairy_Tale_of_the_Two)。
