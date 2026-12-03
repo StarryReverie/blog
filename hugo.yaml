@@ -170,6 +170,10 @@ params:
       url: https://github.com/StarryReverie
       icon: brand-github
       isExternal: true
+    - name: Tangled
+      url: https://tangled.org/starryreverie.tngl.sh
+      icon: brand-tangled
+      isExternal: true
     - name: RSS
       url: /index.xml
       icon: rss
