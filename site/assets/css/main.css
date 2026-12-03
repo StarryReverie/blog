@@ -9,41 +9,43 @@
 
 @source "hugo_stats.json";
 
-[x-cloak] {
-  display: none !important;
-}
-
-@utility link {
+.link {
   @apply text-primary underline decoration-dashed underline-offset-[0.25em] transition-colors duration-200 visited:text-secondary hover:text-primary-active hover:visited:text-secondary-active;
 }
 
-@utility inline-icon {
-  width: 1em;
-  height: 1em;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  vertical-align: -0.125em;
+.inline-icon {
+  @apply inline-flex size-[1em] items-center justify-center align-[-0.125em];
   & > svg {
-    width: 100%;
-    height: 100%;
-    display: block;
+    @apply block size-full;
   }
 }
 
-@utility prose-toc {
+.prose-toc {
   & > nav {
     & ul {
       @apply my-0 space-y-line;
     }
     & li {
-      @apply py-0 leading-none;
+      @apply space-y-line py-0 leading-none;
     }
     & li::marker {
       @apply leading-none;
     }
     & a {
-      @apply text-fl-body leading-none font-normal text-foreground no-underline transition-colors duration-200 hover:text-primary;
+      @apply block text-fl-body leading-none font-normal text-foreground no-underline transition-colors duration-200 hover:text-primary;
     }
+  }
+}
+
+.prose-self-no-margin-block {
+  @apply my-0;
+}
+
+.prose-content-no-margin-block {
+  & > :first-child {
+    @apply mbs-0;
+  }
+  & > :last-child {
+    @apply mbe-0;
   }
 }

@@ -12,13 +12,13 @@
     {{ end }}
       --color-bg-alert: color-mix(in oklch, var(--color-alert) 10%, transparent);
     "
-    class="border-l-4 border-l-(--color-alert) bg-(--color-bg-alert) px-4 py-component text-subtle"
+    class="flex flex-col gap-line border-l-4 border-l-(--color-alert) bg-(--color-bg-alert) px-4 py-component text-subtle"
   >
-    <p class="mt-0 -mb-4 text-fl-emphasis font-bold text-(--color-alert)">
+    <p class="prose-self-no-margin-block text-fl-emphasis font-bold text-(--color-alert)">
       {{ or $.AlertTitle (strings.Title $.AlertType) }}
     </p>
 
-    <div class="-mb-4">
+    <div class="prose-content-no-margin-block">
       {{ $.Text }}
     </div>
   </div>
