@@ -1,6 +1,12 @@
 ---
 title: About
+layout: about
 ---
+
+***@StarryReverie***
+
+在群星的尽头，世界的角落，时间的终焉  
+你仍然会注视着我吗……
 
 ## 关于我
 
@@ -20,6 +26,8 @@ title: About
 本博客内容完全是作者的原创成果，不会包括任何的转载内容。更重要的是，本博客的内容完全由人类编写，不会包括任何的 AI 生成内容。只有对内心的最真切的表达才能被冠以写作之名，来自 Next Token Predictor 的机械输出永远不配被称为文章！
 
 本博客基于 Hugo 静态站点生成器制作，使用 Tailwind CSS 编写样式。在 2026 年，我放弃了 Paper-Mod 主题，转而从零开始设计和实现自己梦想中的主题，可惜 ta 还没有一个名字。你可能已经注意到这个博客的 UI 带有一些「雨宮優子」的元素，或许我应该把这个主题命名为 Yuuko。我目前还没有打算把这个主题从博客仓库拆分出来，如果您喜欢，可以联系我，或者直接 [Fork Me on GitHub](https://github.com/StarryReverie/blog) or [Tangled](https://tangled.org/starryreverie.tngl.sh/blog)。
+
+这个博客的源代码使用了一些比较新的 HTML 和 CSS 特性，需要一个支持 Baseline 2024 系列特性的现代浏览器才可以完全正常浏览。推荐的浏览器为最新版本的 Chrome、Edge、Firefox、Opera、Safari。
 
 ## 版权声明
 

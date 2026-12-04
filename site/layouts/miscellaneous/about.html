@@ -1,0 +1,28 @@
+{{- define "main" -}}
+  {{- partial "views/main.html" (dict
+    "headerTitle" $.Title
+    "headerContent" (partial "miscellaneous/about.html/headerContent.html")
+    "content" (partial "miscellaneous/about.html/content.html" $.Content))
+  -}}
+{{- end -}}
+
+{{- define "_partials/miscellaneous/about.html/headerContent.html" -}}
+  <p class="flex gap-1 text-fl-body text-foreground">
+    <span>{{- partialCached "components/content/icon.html" (dict "name" "users") "users" -}}</span>
+    <span>My All, My Life</span>
+  </p>
+{{- end -}}
+
+{{- define "_partials/miscellaneous/about.html/content.html" -}}
+  <div class="-mx-inset items-end rounded-sm bg-card p-inset">
+    <img
+      src="/avatar.avif"
+      alt="avatar"
+      class="float-end -mt-[calc(var(--spacing)*15+var(--spacing-inset))] size-30 rounded-full object-cover outline-3 outline-subtle"
+    />
+
+    <div class="prose max-w-none">
+      {{ $ }}
+    </div>
+  </div>
+{{- end -}}
