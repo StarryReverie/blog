@@ -39,14 +39,6 @@
 :root {
   color-scheme: light dark;
 
-  --background: light-dark(var(--color-base-100), var(--color-base-900));
-  --card: light-dark(var(--color-base-50), var(--color-base-950));
-  --muted: light-dark(var(--color-base-200), var(--color-base-800));
-
-  --border: light-dark(var(--color-base-200), var(--color-base-700));
-  --input: light-dark(var(--color-base-300), var(--color-base-600));
-  --focus: light-dark(var(--color-primary-400), var(--color-primary-500));
-
   --foreground: light-dark(var(--color-base-800), var(--color-base-200));
   --heading: light-dark(var(--color-base-900), var(--color-base-100));
   --subtle: light-dark(var(--color-base-600), var(--color-base-400));
@@ -68,17 +60,20 @@
   --neutral-dim: color-mix(in oklch, var(--neutral) 15%, transparent);
   --neutral-dim-active: color-mix(in oklch, var(--neutral-active) 30%, transparent);
   --neutral-foreground: var(--color-base-50);
+
+  --background: light-dark(var(--color-base-100), var(--color-base-900));
+  --card: light-dark(var(--color-base-50), var(--color-base-950));
+  --muted: light-dark(var(--color-base-200), var(--color-base-800));
+
+  --border: light-dark(var(--color-base-200), var(--color-base-700));
+  --input: light-dark(var(--color-base-300), var(--color-base-600));
+  --focus: light-dark(var(--color-primary-400), var(--color-primary-500));
+
+  --blockquote-border: light-dark(var(--color-base-600), var(--color-base-400));
+  --blockquote-background: color-mix(in oklch, var(--blockquote-border) 10%, transparent);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-card: var(--card);
-  --color-muted: var(--muted);
-
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-focus: var(--focus);
-
   --color-foreground: var(--foreground);
   --color-heading: var(--heading);
   --color-subtle: var(--subtle);
@@ -100,6 +95,17 @@
   --color-neutral-dim: var(--neutral-dim);
   --color-neutral-dim-active: var(--neutral-dim-active);
   --color-neutral-foreground: var(--neutral-foreground);
+
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-focus: var(--focus);
+
+  --color-blockquote-border: var(--blockquote-border);
+  --color-blockquote-background: var(--blockquote-background);
 }
 
 .prose {
