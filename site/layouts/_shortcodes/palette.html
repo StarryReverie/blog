@@ -2,7 +2,7 @@
 {{- with $file := $.Page.Resources.Get $path -}}
   {{- $data := transform.Unmarshal $file -}}
   {{- partial "#/palette.html/impl.html" $data -}}
-{{- else with $data := resources.Get $path -}}
+{{- else with $file := resources.Get $path -}}
   {{- $data := transform.Unmarshal $file -}}
   {{- partial "#/palette.html/impl.html" $data -}}
 {{- else -}}
