@@ -92,7 +92,7 @@ ef 的名字实际上是 effectful feature 的缩写。在 Nix 模块系统中�
 
 还有更常见的场景是多个 features 需要产生某种类似的配置，比如多个应用都需要添加环境变量。这种问题有多种可能的方法，比如在一个 `environment` feature 中心化管理所有环境变量，这样虽然不需要依赖其他应用的 feature，却使得 `environment` 也必须为未启用的应用创建环境变量，同时未来新增其他应用配置也需要修改 `environment` feature。另外一种方法是在每个应用的 feature 输出中带上环境变量配置，`environment` feature 主动依赖这些应用，但是这样就无法灵活控制每个应用是否要启用了。
 
-这就需要被动的依赖关系，即扩展关系，依赖方 feature 被动接收被依赖方的数据，被依赖方 feature 扩展依赖方 feature。扩展关系的双方之间没有严格的启用关系，彼此相互独立。而数据只有在双方都启用时才会流动。所以这就完美解决了上一个场景的问题，每一个应用 feature 声明自己会扩展 `environment` feature，`environment` feature 则把环境变量配置定义为一个扩展点。应用 feature 被启用后，就会像 `environment` feature 提供自己的配置，`environment` feature 可以统一接收所有的扩展数据。考虑增删应用 feature 的情况，只需要增加或删除那个应用的 feature，`environment` feature 完全不需要修改。扩展关系依赖非常优雅地表达了配置的内聚性和开闭原则。
+这就需要被动的依赖关系，即扩展关系，依赖方 feature 被动接收被依赖方的数据，被依赖方 feature 扩展依赖方 feature。扩展关系的双方之间没有严格的启用关系，彼此相互独立。而数据只有在双方都启用时才会流动。所以这就完美解决了上一个场景的问题，每一个应用 feature 声明自己会扩展 `environment` feature，`environment` feature 则把环境变量配置定义为一个扩展点。应用 feature 被启用后，就会向 `environment` feature 提供自己的配置，`environment` feature 可以统一接收所有的扩展数据。考虑增删应用 feature 的情况，只需要增加或删除那个应用的 feature，`environment` feature 完全不需要修改。扩展关系依赖非常优雅地表达了配置的内聚性和开闭原则。
 
 最后，我觉得循环依赖是 evil 的，所以在 ef 中不可以存在循环依赖的 features。所以 features 之间的依赖关系就是一个 DAG，这样更容易分析。
 
@@ -112,7 +112,6 @@ ef 的名字实际上是 effectful feature 的缩写。在 Nix 模块系统中�
 首先来看看 `shell` feature 的定义。这里 `schemas.value` 定义了 `shell` feature 的计算结果，`schemas.extensions.*` 定义了自己的扩展点的数据类型，此次有两个扩展点 `variables` 和 `profile`。`computation` 函数定义了自己的计算过程。在这个 feature 中，没有副作用产生，其只是把接收的所有扩展数据合并，然后作为自己的输出。因为这里的扩展点选项类型 `lib.types.attrsOf lib.types.str` 和 `lib.types.lines` 天生支持合并，所以在 `computation` 函数之外，ef 会自动合并同一个扩展点的数据然后再传入。
 
 ```nix
-# features/shell.nix
 { lib, efLib, extraArgs, ... }:
 {
   schemas.value = {
@@ -284,7 +283,7 @@ in
 
 ### Feature 不是 Monad
 
-在上文对 feature 计算的描述里，给了我们一种 feature 很像 `Writer w a` `Monad` 的感觉。毕竟 `Writer` 的执行也是在求值过程中累积产生某种东西 `w`。`Writer` 要求 `w` 是 `Monoid` 的实例，而我们对比一下 feature 产生的 Nix 模块，也是一个 `Monoid`，因为任意的两个模块 `moduleA` 和 `moduleB` 都可以使用 `{ imports = [ moduleA moduleB ]; }` 来合并。
+上文对 feature 计算的描述给了我们一种 feature 很像 `Writer w a` `Monad` 的感觉。毕竟 `Writer` 的执行也是在求值过程中累积产生某种东西 `w`。`Writer` 要求 `w` 是 `Monoid` 的实例，而我们对比一下 feature 产生的 Nix 模块，也是一个 `Monoid`，因为任意的两个模块 `moduleA` 和 `moduleB` 都可以使用 `{ imports = [ moduleA moduleB ]; }` 来合并。
 
 然后再看上面的展示用的例子，把它改写成 Haskell 的样子。ef 实际上把数据流拆分成了多条，所以为了写起来更简单，我们把 feature 的 `value` 和 `extensions` 合并成一个计算结果。改写大概如下：
 
@@ -302,7 +301,7 @@ nixosConfiguration = do
     pure ()
 ```
 
-看上去好像很有道理！吗？然而在 ef 中，feature 的执行方式不支持 `Monad`。经过 feature 可以被实现为 `Monad`，但是这样就再也无法静态分析 feature 之间的依赖关系了。以上的 `do`-notation 代码虽然在语义上是静态的，按照拓扑序顺序执行了每一个 feature，但是 `Monad` 的能力完全可以做到从在之前的值动态地生成下一个 feature。
+看上去好像很有道理！吗？然而在 ef 中，feature 的执行方式不支持 `Monad`。尽管 feature 可以被实现为 `Monad`，但是这样就再也无法静态分析 feature 之间的依赖关系了。以上的 `do`-notation 代码虽然在语义上是静态的，按照拓扑序顺序执行了每一个 feature，但是 `Monad` 的能力完全可以做到从在之前的值动态地生成下一个 feature。
 
 另一方面，如果 feature 是 `Monad` 的话，就可以使用 monadic 函数表示每个 feature，并用 `>>=` 来构建依赖图。在 ef 中，每个 feature 却用 `requires` 和 `extends` 声明静态依赖关系。至于 `>>=` 就根本没有实现（其实哪怕是 `Functor` 和 `Applicative` 都没有直接的实现）。
 
@@ -359,7 +358,7 @@ nixosConfiguration = proc _ -> do
     returnA -< ()
 ```
 
-这样在 `nixosConfiguration` 里就是更声明式地构建依赖关系 DAG 了。尽管在 ef 的实现里依然没有给 feature 实现 `Category` 和 `Arrow` 的方法（不实用且 Nix 中性能糟糕），但是 `requires` 和 `extends` 的声明本质却和 `proc`-notation 如出一辙，尽管实际的数据流有拆分成 `value` 和多个 `extensions`。
+这样在 `nixosConfiguration` 里就可以更声明式地构建依赖关系 DAG 了。尽管在 ef 的实现里依然没有给 feature 实现 `Category` 和 `Arrow` 的方法（不实用且 Nix 中性能糟糕），但是 `requires` 和 `extends` 的声明本质却和 `proc`-notation 如出一辙。
 
 所以说，feature 是一个 `Arrow`！（好像不太严谨）
 
