@@ -11,7 +11,7 @@
 
 {{- define "_partials/#/palette.html/impl.html" -}}
   <div class="my-gutter flex flex-col items-stretch">
-    <div class="flex justify-center-safe gap-1 overflow-x-scroll">
+    <div class="flex justify-center-safe gap-1 overflow-x-auto">
       {{- range $entry := $.palette -}}
         <div class="flex max-w-12 min-w-10 grow basis-1 flex-col items-stretch gap-line">
           <span
