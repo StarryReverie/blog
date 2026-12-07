@@ -166,7 +166,7 @@ params:
       icon: brand-matrix
       isExternal: true
     - name: Email
-      url: mailto:starryreverie@proton.me
+      url: mailto:with.starryreverie@outlook.com
       icon: mail-opened
       isExternal: true
     - name: GitHub
