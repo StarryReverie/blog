@@ -17,6 +17,15 @@ layout: about
 > It's more important to have beauty in one's equations than to have them fit experiment.
 {author="Paul Dirac",cite="Scientific American"}
 
+当然按照惯例，应该介绍一下我的技术栈：
+
+- Rust：目前最喜欢和擅长的系统编程语言，底层系统和高层应用都会用它。
+- Haskell：目前最喜欢的优雅的函数式编程语言，也会用来写一些应用。
+- Nix：Infra 的配置语言，虽然熟练但是~~爱恨交加~~。
+- C++：曾经的算法竞赛专用语言，但是~~爱恨交加~~。
+
+其他的语言不能说是擅长，就不拿来充数了。
+
 ## 关于博客
 
 对我来说，博客是一个神奇的存在，以至于自 2019 年至今（2026 年）的这段时光里，我反反复复尝试写作、放弃、往复循环。尽管我一次又一次地放弃了博客，我却仍然一次又一次地回到这个地方。放弃的缘由有很多，或是学业繁忙，或是技术能力不足，但是驱使我回归的冲动都只有一个，我依旧渴望表达我自己。
@@ -31,7 +40,7 @@ layout: about
 
 ## 版权声明
 
-Copyright (C) 2025 [Justin Chen](https://github.com/StarryReverie/)
+Copyright &copy; 2025 [Justin Chen](https://github.com/StarryReverie/)
 
 除非特别说明，本博客所有内容以 [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) 许可证发布，网站和开发环境的源代码以 [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) 许可证发布。
 
