@@ -1,0 +1,17 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon-tabler icons-tabler-outline icon-tabler-brand-sharkey"
+>
+  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M7.2 11.9C7.7 10.5 8 9 7.8 7.7C7.5 6.4 7 5.1 6.4 4.3C8.8 4.3 10.4 4.7 11.8 5.4C14.6 6.7 16.6 9.4 16.8 11.9" />
+  <path d="M3 16.8Q5.5 16.8 8 15Q10.5 16.8 12 16.8Q13.5 16.8 16 15Q18.5 16.8 21 16.8" />
+  <path d="M3 20.9Q5.5 20.9 8 19.1Q10.5 20.9 12 20.9Q13.5 20.9 16 19.1Q18.5 20.9 21 20.9" />
+</svg>

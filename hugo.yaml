@@ -165,6 +165,10 @@ params:
       url: https://matrix.to/#/@starryreverie:unredacted.org
       icon: brand-matrix
       isExternal: true
+    - name: Sharkey
+      url: https://stelpolva.moe/@starryreverie
+      icon: brand-sharkey
+      isExternal: true
     - name: Email
       url: mailto:with.starryreverie@outlook.com
       icon: mail-opened
