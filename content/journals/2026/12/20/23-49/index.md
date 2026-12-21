@@ -30,5 +30,3 @@ match rx.recv() {
     Message::B(_) => todo!(),
 }
 ```
-
-我们甚至可以再开一点脑洞，上面说的 `tokio::broadcast` 和 `tokio::select!` 只是 `Sender<T>` 的 all 语义和 `Receiver<T>` 的 any 语义，它们完全可以有另外一种 `Semigroup` 实现。`Sender<T>` 的 any 语义就是挑选一个 channel 发送，这就很适合向线程池 worker 分派任务。`Receiver<T>` 的 all 语义就是同时等待两个 channel 的数据，相当于 `futures::join!`。
